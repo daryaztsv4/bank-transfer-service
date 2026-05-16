@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Административная панель{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h1>Административная панель</h1>
+    <p>Контроль пользователей, переводов и журнала действий.</p>
+</section>
+
+<section class="card">
+    <h2>Пользователи</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>ФИО</th>
+                    <th>Email</th>
+                    <th>Роль</th>
+                    <th>Счёт</th>
+                    <th>Баланс</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.full_name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>{{ user.account.account_number if user.account else '—' }}</td>
+                    <td>{{ '%.2f'|format(user.account.balance) if user.account else '—' }}{% if user.account %} ₽{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Переводы</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Отправитель</th>
+                    <th>Получатель</th>
+                    <th>Сумма</th>
+                    <th>Комментарий</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transfer in transfers %}
+                <tr>
+                    <td>{{ transfer.id }}</td>
+                    <td>{{ mask_account_number(transfer.sender_account.account_number) }}</td>
+                    <td>{{ mask_account_number(transfer.recipient_account.account_number) }}</td>
+                    <td>{{ '%.2f'|format(transfer.amount) }} ₽</td>
+                    <td>{{ transfer.comment or '—' }}</td>
+                    <td>{{ transfer.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Журнал действий</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Пользователь</th>
+                    <th>Действие</th>
+                    <th>Описание</th>
+                    <th>Дата</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audit_logs %}
+                <tr>
+                    <td>{{ log.id }}</td>
+                    <td>{{ log.user.email if log.user else 'Система' }}</td>
+                    <td>{{ log.action }}</td>
+                    <td>{{ log.details }}</td>
+                    <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

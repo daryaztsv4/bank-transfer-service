@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h1>Личный кабинет</h1>
+    <p>Добро пожаловать, {{ current_user.full_name }}.</p>
+</section>
+
+<section class="stats-grid">
+    <article class="card stat-card">
+        <h2>Номер счёта</h2>
+        <p class="big-number">{{ account.account_number }}</p>
+    </article>
+    <article class="card stat-card">
+        <h2>Текущий баланс</h2>
+        <p class="big-number">{{ '%.2f'|format(account.balance) }} ₽</p>
+    </article>
+</section>
+
+<section class="card">
+    <div class="section-head">
+        <h2>Последние операции</h2>
+        <a class="btn btn-secondary" href="{{ url_for('transfers.new_transfer') }}">Новый перевод</a>
+    </div>
+    {% if recent_transfers %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Отправитель</th>
+                        <th>Получатель</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transfer in recent_transfers %}
+                    <tr>
+                        <td>{{ transfer.id }}</td>
+                        <td>{{ mask_account_number(transfer.sender_account.account_number) }}</td>
+                        <td>{{ mask_account_number(transfer.recipient_account.account_number) }}</td>
+                        <td>{{ '%.2f'|format(transfer.amount) }} ₽</td>
+                        <td><span class="badge badge-success">{{ transfer.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">Пока переводов нет.</p>
+    {% endif %}
+</section>
+{% endblock %}
